@@ -18,9 +18,10 @@ if(!css.includes('.hot-robot{left:68%')||!css.includes('.hot-globe{left:82%')||!
 if(!js.includes("{k:'rantai',label:'Rug: RantaiBayar'")) fail('rug interact');
 if(js.includes("Bed: SignReceipt")) fail('stale bed mapping');
 if(/Computer: PARTY|Console: social/.test(js+html)) fail('stale mapping');
-for(const s of ['og:image','twitter:card','rel="icon"','theme-color','application/ld+json','Skip to shipped work']) if(!html.includes(s)) fail('meta/a11y '+s);
+for(const s of ['og:image','twitter:card','rel="icon"','theme-color','application/ld+json','Skip to skills']) if(!html.includes(s)) fail('meta/a11y '+s);
 const urls=new Set([...html.matchAll(/https?:\/\/[^\s"'<>]+/g)].map(m=>m[0]));
 for(const u of urls) if(u.includes('github.com/RMeireza/')&&!js.includes(u)) fail('link drift '+u);
 if(/\b(BRI|SidegigX|SPX|courier|Pokémon|Nintendo|Luigi)\b/i.test(html+js)) fail('forbidden term');
+if(html.includes('<section id="party">')||html.includes('PARTY — SHIPPED WORK')) fail('visible PARTY section');
 JSON.parse(fs.readFileSync('vercel.json','utf8'));
 if(!process.exitCode) console.log('check ok:',urls.size,'urls, swap + meta + assets present');
