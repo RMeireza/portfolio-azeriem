@@ -26,11 +26,12 @@ opts.forEach(o=>{o.addEventListener('mouseenter',()=>sel(o));o.addEventListener(
 let robotTapped=false,visitorSigned=false;
 const visitorForm=document.getElementById('visitor-form');
 function showText(title,body,links=[]){document.getElementById('dialog').hidden=false;document.getElementById('dialog').classList.remove('battle');document.getElementById('dtitle').textContent=title;document.getElementById('dbody').textContent=body;visitorForm.hidden=true;const box=document.getElementById('dlinks');box.innerHTML=links.map(l=>'<a class="popbtn" rel="noopener noreferrer" href="'+l[1]+'">'+l[0]+'</a>').join('');}
-function explainRoom(){showText('ROBOT COMPANION','Game console: joined campaigns and shipped work. TV/computer: social media pages. Bookshelf: About and hire Azeriem. Rug: RantaiBayar. Studying desk: airdrop and referral links later. Globe: visitor sign-in. Bed: decoration.');}
+function explainRoom(){showText('ROBOT COMPANION','Game console: joined campaigns and shipped work. TV/computer: social media pages. Bookshelf: About and hire Azeriem. Rug: RantaiBayar. Studying desk: airdrop and referral links later. Globe: visitor sign-in. Winston beside the bed: Rally. Bed: decoration.');}
+function showWinston(){showText('WINSTON','join Rally and earn RLP: https://rally.fun/r/azeriemx',[['Join Rally','https://rally.fun/r/azeriemx']]);}
 function showRobot(){if(!visitorSigned&&!robotTapped){robotTapped=true;showText('ROBOT COMPANION','visitor, please tap the globe first. if you need anything, just tap me');}else explainRoom();}
 function showGlobe(){document.getElementById('dialog').hidden=false;document.getElementById('dialog').classList.remove('battle');document.getElementById('dtitle').textContent='GLOBE';document.getElementById('dbody').textContent='Hello, who are you:';document.getElementById('dlinks').innerHTML='';visitorForm.hidden=false;setTimeout(()=>document.getElementById('visitor-name')?.focus({preventScroll:true}),50);}
 const baseShow=show;
-show=function(k){if(k==='robot')return showRobot();if(k==='globe')return showGlobe();visitorForm.hidden=true;return baseShow(k);};
+show=function(k){if(k==='robot')return showRobot();if(k==='globe')return showGlobe();if(k==='winston')return showWinston();visitorForm.hidden=true;return baseShow(k);};
 document.querySelectorAll('[data-room]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.room)));
 visitorForm?.addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('visitor-name'),status=document.getElementById('visitor-status'),visitor=input.value.trim();if(!visitor)return;
  const last=Number(localStorage.getItem('visitor-last')||0);if(Date.now()-last<60000){status.textContent='Please wait a minute before sending again.';return;}
@@ -46,7 +47,7 @@ document.getElementById('copy')?.addEventListener('click',async()=>{const m=docu
 const c=document.getElementById('room'),x=c.getContext('2d');const P=4;
 function r(px,py,w,h,col){x.fillStyle=col;x.fillRect(px*P,py*P,w*P,h*P);}
 const ink='#38101f',wall='#a83a5e',wall2='#7a1f45',pink='#f28bb4',pale='#fff0f6',floor='#fff7fa',tile='#f2a7c3',green='#39b54a',dark='#1d5c2e';
-const imgs={};['floor','computer','bed','tv','console','controller','rug','bookshelf','desk','robot','globe-sheet'].forEach(n=>{imgs[n]=new Image();imgs[n].decoding='async';imgs[n].src=(window.ASSET_DATA&&window.ASSET_DATA[n])||('assets/'+n+(n==='floor'?'.jpg':'.png'));});
+const imgs={};['floor','computer','bed','tv','console','controller','rug','bookshelf','desk','robot','globe-sheet','winston-sheet'].forEach(n=>{imgs[n]=new Image();imgs[n].decoding='async';imgs[n].src=(window.ASSET_DATA&&window.ASSET_DATA[n])||('assets/'+n+(n==='floor'?'.jpg':'.png'));});
 const ITEMS=[
  {n:'rug',x:104,y:196,w:124,h:79,base:150},
  {n:'computer',x:8,y:46,w:58,h:82,base:128},
@@ -90,6 +91,7 @@ const interactables=[
  {k:'robot',label:'Robot companion',x:240,y:218,r:38},
  {k:'globe',label:'Globe: visitor sign-in',x:287,y:216,r:38},
  {k:'desk',label:'Studying desk: referrals later',x:190,y:306,r:48},
+ {k:'winston',label:'Winston: join Rally',x:178,y:176,r:42},
 ];
 function feet(px,py){return{x:px-9,y:py-6,w:18,h:10};}
 function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
@@ -141,6 +143,16 @@ c.addEventListener('pointerdown',e=>{
  else{target={x:Math.max(16,Math.min(304,tx)),y:Math.max(84,Math.min(310,ty))};pendingInteract=null;}
  c.focus();
 });
+// Winston (Rally mascot) patrols slowly up/down beside the bed: front row walking down, back row walking up.
+const winston={x:178,y:138,dir:1};
+function drawWinston(now){
+ const im=imgs['winston-sheet'];if(!im.complete||!im.naturalWidth)return;
+ if(!REDUCED){const phase=(now/9000)%2;const tri=phase<1?phase:2-phase;winston.y=104+tri*64;winston.dir=phase<1?1:-1;}
+ const row=winston.dir>0?0:1,frame=REDUCED?0:Math.floor(now/240)%4;
+ x.fillStyle='rgba(56,16,31,.25)';x.beginPath();x.ellipse(winston.x,winston.y+2,11,3.5,0,0,Math.PI*2);x.fill();
+ x.imageSmoothingEnabled=false;
+ x.drawImage(im,frame*120,row*144,120,144,winston.x-20,winston.y-50,40,50);
+}
 let last=performance.now();
 function tick(now){
  const dt=Math.min(50,now-last);last=now;
@@ -165,16 +177,18 @@ function tick(now){
   if(target&&Math.hypot(target.x-player.x,target.y-player.y)>4&&blocked(nx,ny)&&blocked(nx,player.y)&&blocked(player.x,ny)){target=null;pendingInteract=null;}
  }else player.frame=0;
  drawRoom(true);
+ if(winston.y<=player.y)drawWinston(now);
  // shadow + sprite (feet anchored at player.x/y)
  x.fillStyle='rgba(56,16,31,.25)';x.beginPath();x.ellipse(player.x,player.y+2,13,4,0,0,Math.PI*2);x.fill();
  if(sheet.complete&&sheet.naturalWidth){
   x.imageSmoothingEnabled=false;
   x.drawImage(sheet,player.frame*CELL_W,ROWS[player.dir]*CELL_H,CELL_W,CELL_H,player.x-17,player.y-56,34,56);
  }
+ if(winston.y>player.y)drawWinston(now);
  drawRoom(false);
  updatePrompt();
  requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 // Deep link: ?show=party|social|player opens that popup (also used for screenshots); no menu shows by default
-const q=new URLSearchParams(location.search).get('show');if(q&&(D[q]||['robot','globe','desk'].includes(q)))show(q);
+const q=new URLSearchParams(location.search).get('show');if(q&&(D[q]||['robot','globe','desk','winston'].includes(q)))show(q);

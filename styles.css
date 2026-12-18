@@ -64,6 +64,7 @@ article a{display:inline-block;padding:6px 2px}
 /* Robot, globe, desk room update */
 .hot-robot{left:68%;top:44%;width:15%;height:21%;z-index:3}
 .hot-globe{left:82%;top:43%;width:15%;height:22%;z-index:3}
+.hot-winston{left:49%;top:18%;width:14%;height:38%;z-index:3}
 .hot-desk{left:61%;top:68%;width:38%;height:27%;z-index:2}
 .robot-bubble{position:absolute;left:61%;top:37%;z-index:4;background:#fff7fa;color:#2b0f1c;border:3px solid #12040b;padding:2px 7px;font-weight:700;font-size:14px;pointer-events:none;animation:bob 1.2s steps(2) infinite}
 @keyframes bob{50%{transform:translateY(-4px)}}

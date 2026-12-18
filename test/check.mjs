@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 const html=fs.readFileSync('index.html','utf8'), js=fs.readFileSync('script.js','utf8');
 const fail=m=>{console.error('FAIL',m);process.exitCode=1};
-for(const f of ['index.html','404.html','styles.css','script.js','robots.txt','vercel.json','assets-data.js','api/visitor.js','assets/fonts/VT323-OFL.txt']) if(!fs.existsSync(f)) fail('missing '+f);
-if(!html.includes('Tap the game console for shipped works, the computer for social media, the bookshelf for About, the robot for help, and the globe to say hello.')) fail('hint objects');
+for(const f of ['index.html','404.html','styles.css','script.js','robots.txt','vercel.json','assets/floor.jpg','assets/player-sheet.png','assets/computer.png','assets/console.png','assets/rug.png','assets/bookshelf.png','assets/lamp.png','assets/desk.png','assets/robot.png','assets/globe-sheet.png','assets/winston-sheet.png','api/visitor.js','assets/tv.png','assets/controller.png','assets/bed.png','assets/og.jpg','assets/favicon-32.png','assets/apple-touch-icon.png','assets/fonts/VT323.ttf','assets/fonts/VT323-OFL.txt']) if(!fs.existsSync(f)) fail('missing '+f);
+if(!html.includes('Tap the game console for shipped works, the computer for social media, the bookshelf for About, the robot for help, the globe to say hello, and Winston beside the bed for Rally.')) fail('hint objects');
 if(/<nav class="menu"/.test(html)) fail('main menu still present');
 if(!html.includes('id="dialog" aria-live="polite" hidden')) fail('dialog not hidden by default');
 if(!js.includes("{k:'party',label:'Console: Shipped works / PARTY'")) fail('console interact');
@@ -18,10 +18,11 @@ if(!css.includes('.hot-robot{left:68%')||!css.includes('.hot-globe{left:82%')||!
 if(!js.includes("{k:'rantai',label:'Rug: RantaiBayar'")) fail('rug interact');
 if(js.includes("Bed: SignReceipt")) fail('stale bed mapping');
 if(/Computer: PARTY|Console: social/.test(js+html)) fail('stale mapping');
-for(const s of ['og:image','twitter:card','rel="icon"','theme-color','application/ld+json','Skip to skills']) if(!html.includes(s)) fail('meta/a11y '+s);
+for(const s of ['og:image','twitter:card','favicon-32','theme-color','application/ld+json','Skip to skills']) if(!html.includes(s)) fail('meta/a11y '+s);
 const urls=new Set([...html.matchAll(/https?:\/\/[^\s"'<>]+/g)].map(m=>m[0]));
 for(const u of urls) if(u.includes('github.com/RMeireza/')&&!js.includes(u)) fail('link drift '+u);
 if(/\b(BRI|SidegigX|SPX|courier|Pokémon|Nintendo|Luigi)\b/i.test(html+js)) fail('forbidden term');
 if(html.includes('<section id="party">')||html.includes('PARTY — SHIPPED WORK')) fail('visible PARTY section');
 JSON.parse(fs.readFileSync('vercel.json','utf8'));
 if(!process.exitCode) console.log('check ok:',urls.size,'urls, swap + meta + assets present');
+for(const t of ['join Rally and earn RLP: https://rally.fun/r/azeriemx','hot-winston','winston-sheet',"{k:'winston'"]) if(!(html+js+css).includes(t)) fail('winston '+t);
