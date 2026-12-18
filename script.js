@@ -10,6 +10,7 @@ qa:["Bug-bounty QA","Manual authorization testing: cross-account IDOR, state mac
 pixel:["Pixel art","8-bit sprites and game assets. SOLreaper collection, 2021/2022. Room sprites generated with Gemini, sliced locally.",[]],
 party:["PARTY — MENU","Choose a shipped project. Every entry is live or submitted proof.",[]],
 social:["SOCIAL MEDIA","Find azeriem online. Email is fastest for work.",[["X @AzeriemX","https://x.com/AzeriemX"],["GitHub RMeireza","https://github.com/RMeireza"],["LinkedIn","https://www.linkedin.com/in/rizkymeireza"],["Email","mailto:thereal.meireza@gmail.com"]]],
+desk:["STUDYING DESK","Decoration for now. Later this desk will hold Azeriem's airdrop campaign and referral links.",[]],
 player:["ABOUT — AZERIEM","Rizky Meireza, Bandung area, Indonesia (GMT+7). Skills: Indonesian + English Web3 content, community Q&A and local feedback, AI-agent prototypes with live demos, bug QA with reproducible reports, pixel art. Hire me: part-time evenings and weekends, target fixed $200-300/month remote. No affiliate-only or commission-only roles. Email is fastest.",[["Email me","mailto:thereal.meireza@gmail.com"],["GitHub","https://github.com/RMeireza"],["X @AzeriemX","https://x.com/AzeriemX"]]]};
 const PARTY=[['expense','Expense Court'],['dungeon','Dungeon Shop'],['sign','SignReceipt'],['rantai','RantaiBayar'],['blocker','Blocker Broker'],['ifs','ifslint'],['rally','GenLayer Rally'],['qa','Bug QA'],['pixel','Pixel art']];
 function show(k){const d=D[k];if(!d)return;document.getElementById('dialog').hidden=false;document.getElementById('dtitle').textContent=d[0];document.getElementById('dbody').textContent=d[1];const box=document.getElementById('dlinks');
@@ -21,13 +22,31 @@ if(battle){const opts=[...box.querySelectorAll('.popbtn')];
 const sel=el=>{opts.forEach(o=>o.classList.toggle('sel',o===el));};
 if(opts[0])sel(opts[0]);
 opts.forEach(o=>{o.addEventListener('mouseenter',()=>sel(o));o.addEventListener('focus',()=>sel(o));});}}
+
+let robotTapped=false,visitorSigned=false;
+const visitorForm=document.getElementById('visitor-form');
+function showText(title,body,links=[]){document.getElementById('dialog').hidden=false;document.getElementById('dialog').classList.remove('battle');document.getElementById('dtitle').textContent=title;document.getElementById('dbody').textContent=body;visitorForm.hidden=true;const box=document.getElementById('dlinks');box.innerHTML=links.map(l=>'<a class="popbtn" rel="noopener noreferrer" href="'+l[1]+'">'+l[0]+'</a>').join('');}
+function explainRoom(){showText('ROBOT COMPANION','Game console: joined campaigns and shipped work. TV/computer: social media pages. Bookshelf: About and hire Azeriem. Rug: RantaiBayar. Studying desk: airdrop and referral links later. Globe: visitor sign-in. Bed: decoration.');}
+function showRobot(){if(!visitorSigned&&!robotTapped){robotTapped=true;showText('ROBOT COMPANION','visitor, please tap the globe first. if you need anything, just tap me');}else explainRoom();}
+function showGlobe(){document.getElementById('dialog').hidden=false;document.getElementById('dialog').classList.remove('battle');document.getElementById('dtitle').textContent='GLOBE';document.getElementById('dbody').textContent='Hello, who are you:';document.getElementById('dlinks').innerHTML='';visitorForm.hidden=false;setTimeout(()=>document.getElementById('visitor-name')?.focus({preventScroll:true}),50);}
+const baseShow=show;
+show=function(k){if(k==='robot')return showRobot();if(k==='globe')return showGlobe();visitorForm.hidden=true;return baseShow(k);};
+document.querySelectorAll('[data-room]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.room)));
+visitorForm?.addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('visitor-name'),status=document.getElementById('visitor-status'),visitor=input.value.trim();if(!visitor)return;
+ const last=Number(localStorage.getItem('visitor-last')||0);if(Date.now()-last<60000){status.textContent='Please wait a minute before sending again.';return;}
+ status.textContent='Sending...';
+ try{const res=await fetch('/api/visitor',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({visitor,website:visitorForm.website.value,page:location.pathname,referrer:document.referrer})});
+  if(!res.ok)throw new Error('not configured');
+  localStorage.setItem('visitor-last',String(Date.now()));visitorSigned=true;visitorForm.hidden=true;showText('GLOBE',"thank you, I'll let Azeriem know that you're here");
+ }catch{const text=encodeURIComponent('Hi Azeriem, I visited your portfolio. I am '+visitor);status.innerHTML='Alert is not configured yet. <a href="mailto:thereal.meireza@gmail.com?subject=Portfolio%20visit&body='+text+'">Email Azeriem</a> or <a rel="noopener noreferrer" href="https://x.com/AzeriemX">say hello on X</a>.';}
+});
 document.getElementById('dclose')?.addEventListener('click',()=>{document.getElementById('dialog').hidden=true;});
 document.getElementById('copy')?.addEventListener('click',async()=>{const m=document.getElementById('msg');try{await navigator.clipboard.writeText('thereal.meireza@gmail.com');m.textContent='Email copied.';}catch{m.textContent='thereal.meireza@gmail.com';}});
 // Original pixel room, drawn in code. Player sprite: assets/player-sheet.png (Gemini-generated, sliced locally).
 const c=document.getElementById('room'),x=c.getContext('2d');const P=4;
 function r(px,py,w,h,col){x.fillStyle=col;x.fillRect(px*P,py*P,w*P,h*P);}
 const ink='#38101f',wall='#a83a5e',wall2='#7a1f45',pink='#f28bb4',pale='#fff0f6',floor='#fff7fa',tile='#f2a7c3',green='#39b54a',dark='#1d5c2e';
-const imgs={};['floor','computer','bed','tv','console','controller','rug','bookshelf','lamp'].forEach(n=>{imgs[n]=new Image();imgs[n].decoding='async';imgs[n].src=(window.ASSET_DATA&&window.ASSET_DATA[n])||('assets/'+n+(n==='floor'?'.jpg':'.png'));});
+const imgs={};['floor','computer','bed','tv','console','controller','rug','bookshelf','desk','robot','globe-sheet'].forEach(n=>{imgs[n]=new Image();imgs[n].decoding='async';imgs[n].src=(window.ASSET_DATA&&window.ASSET_DATA[n])||('assets/'+n+(n==='floor'?'.jpg':'.png'));});
 const ITEMS=[
  {n:'rug',x:104,y:196,w:124,h:79,base:150},
  {n:'computer',x:8,y:46,w:58,h:82,base:128},
@@ -36,13 +55,15 @@ const ITEMS=[
  {n:'tv',x:12,y:208,w:60,h:74,base:282},
  {n:'console',x:78,y:240,w:36,h:40,base:280},
  {n:'controller',x:82,y:284,w:34,h:18,base:302},
- {n:'lamp',x:268,y:226,w:38,h:72,base:298},
+ {n:'robot',x:219,y:142,w:42,h:64,base:206},
+ {n:'globe-sheet',x:265,y:144,w:44,h:60,base:204},
+ {n:'desk',x:198,y:222,w:114,h:80,base:302},
 ];
-function drawItem(it){const im=imgs[it.n];if(im.complete&&im.naturalWidth)x.drawImage(im,it.x,it.y,it.w,it.h);}
+function drawItem(it){const im=imgs[it.n];if(!im.complete||!im.naturalWidth)return;if(it.n==='globe-sheet'){const frame=REDUCED?0:Math.floor(performance.now()/180)%8,fw=im.naturalWidth/8;x.drawImage(im,frame*fw,0,fw,im.naturalHeight,it.x,it.y,it.w,it.h);}else x.drawImage(im,it.x,it.y,it.w,it.h);}
 function drawRoom(behind){
 x.imageSmoothingEnabled=true;
 if(behind){if(imgs.floor.complete&&imgs.floor.naturalWidth)x.drawImage(imgs.floor,0,0,320,320);else r(0,0,80,80,floor);}
-// cozy room: computer=social, TV/console=shipped works, bookshelf=About, rug=RantaiBayar; bed + drawer/lamp table are decoration only (colliders, no interact/dialog). No stairs, no tree.
+// cozy room: computer=social, TV/console=shipped works, bookshelf=About, rug=RantaiBayar; bed + studying desk are decoration only (colliders, no interact/dialog). No stairs, no tree.
 ITEMS.filter(it=>behind?it.base<=player.y:it.base>player.y).forEach(drawItem);
 }
 // --- Walking player ---
@@ -57,13 +78,18 @@ const colliders=[
  {x:200,y:92,w:104,h:49},
  {x:14,y:244,w:56,h:38},
  {x:80,y:256,w:32,h:24},
- {x:270,y:262,w:34,h:36},
+ {x:222,y:188,w:36,h:18},
+ {x:270,y:186,w:34,h:18},
+ {x:202,y:282,w:106,h:30},
 ];
 const interactables=[
  {k:'social',label:'Computer: social media',x:38,y:146,r:38},
  {k:'party',label:'Console: Shipped works / PARTY',x:66,y:300,r:42},
  {k:'player',label:'Bookshelf: About / hire me',x:141,y:128,r:38},
  {k:'rantai',label:'Rug: RantaiBayar',x:166,y:238,r:44},
+ {k:'robot',label:'Robot companion',x:240,y:218,r:38},
+ {k:'globe',label:'Globe: visitor sign-in',x:287,y:216,r:38},
+ {k:'desk',label:'Studying desk: referrals later',x:190,y:306,r:48},
 ];
 function feet(px,py){return{x:px-9,y:py-6,w:18,h:10};}
 function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
@@ -151,4 +177,4 @@ function tick(now){
 }
 requestAnimationFrame(tick);
 // Deep link: ?show=party|social|player opens that popup (also used for screenshots); no menu shows by default
-const q=new URLSearchParams(location.search).get('show');if(q&&D[q])show(q);
+const q=new URLSearchParams(location.search).get('show');if(q&&(D[q]||['robot','globe','desk'].includes(q)))show(q);

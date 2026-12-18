@@ -28,11 +28,15 @@
 <h1>RIZKY MEIREZA</h1>
 <p class="alias">azeriem &middot; Bandung area, Indonesia &middot; GMT+7</p>
 <p>Indonesian Web3 content and community operator. I build small AI-agent prototypes, test apps like an attacker, and ship live demos. Part-time evenings and weekends.</p>
-<p class="hint">Walk with arrow keys / WASD, tap to move, or use the D-pad. Tap the game console for shipped works, the computer for social media, the bookshelf for About. Menus only open at their object.</p>
+<p class="hint">Walk with arrow keys / WASD, tap to move, or use the D-pad. Tap the game console for shipped works, the computer for social media, the bookshelf for About, the robot for help, and the globe to say hello. Menus only open at their object.</p>
 </header>
 
 <div class="roomwrap">
-<canvas id="room" width="320" height="320" aria-label="Pixel room. Walk with arrow keys, WASD, tap, or D-pad. Tap the game console for shipped works, the computer for social media, the bookshelf for About. Full project list is below the room." tabindex="0">Pixel room with a walking character. Use the project list below if canvas is unavailable.</canvas>
+<button type="button" class="hot hot-globe" data-room="globe" aria-label="Globe: visitor sign-in"></button>
+<button type="button" class="hot hot-robot" data-room="robot" aria-label="Robot companion: tap me"></button>
+<span class="robot-bubble" id="robot-bubble" aria-hidden="true">tap me</span>
+<button type="button" class="hot hot-desk" data-room="desk" aria-label="Studying desk: referral links coming later"></button>
+<canvas id="room" width="320" height="320" aria-label="Pixel room. Walk with arrow keys, WASD, tap, or D-pad. Tap the game console for shipped works, the computer for social media, the bookshelf for About, the robot for help, and the globe to say hello. Full project list is below the room." tabindex="0">Pixel room with a walking character. Use the project list below if canvas is unavailable.</canvas>
 </div>
 <div class="controls">
 <p id="prompt" role="status">Walk to the console, computer, or bookshelf, then press A.</p>
@@ -46,7 +50,15 @@
 
 <section class="dialog" id="dialog" aria-live="polite" hidden>
 <button type="button" id="dclose" aria-label="Close menu">&#10005;</button>
-<div class="dtext"><h2 id="dtitle">Welcome!</h2><p id="dbody">This is azeriem's room. Tap the console, computer, or bookshelf.</p></div><div id="dlinks"></div>
+<div class="dtext"><h2 id="dtitle">Welcome!</h2><p id="dbody">This is azeriem's room. Tap the console, computer, or bookshelf.</p>
+<form id="visitor-form" hidden>
+<label for="visitor-name">Hello, who are you:</label>
+<input id="visitor-name" name="visitor" maxlength="120" autocomplete="name" placeholder="Put your name, email address, or X username" required>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="privacy">Only what you type is sent to Azeriem so he knows you visited. No precise location or fingerprinting.</p>
+<button type="submit">Say hello</button>
+<p id="visitor-status" role="status"></p>
+</form></div><div id="dlinks"></div>
 </section>
 
 <main>
